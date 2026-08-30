@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meru-Prastāra — The Mountain of Numbers</title>
+<meta name="description" content="An interactive journey from Piṅgala's Meru-Prastāra to Pascal's Triangle to Dynamic Programming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="peak-cursor" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav" id="siteNav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-glyph">▲</span>
+      <span class="brand-word">मेरु<span class="brand-word-sub">-Prastāra</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Section navigation">
+      <a href="#explore">Explore</a>
+      <a href="#dp">Dynamic&nbsp;Programming</a>
+      <a href="#patterns">Patterns</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#references">References</a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle light and dark mode" title="Toggle theme">
+      <span class="toggle-icon sun">☀</span>
+      <span class="toggle-icon moon">☾</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">Row 00 · An Indian Knowledge System</p>
+    <h1 class="hero-title">The Mountain Ancient Mathematicians<br>Climbed Before Computers Existed</h1>
+    <p class="hero-sub">
+      In 2nd‑century‑BCE India, the grammarian‑mathematician <strong>Piṅgala</strong> stacked numbers into a
+      triangular mountain — <em>Meru‑Prastāra</em>, the "Staircase of Mount Meru" — to count the ways syllables
+      of poetry could combine. Eighteen centuries later, the West would rediscover the same triangle and name
+      it after Pascal. Today, that structure is the first thing every computer‑science student learns about
+      <strong>dynamic programming</strong>. This is the line connecting all three.
+    </p>
+    <div class="hero-cta">
+      <a href="#explore" class="btn btn-primary">Build the triangle</a>
+      <a href="#dp" class="btn btn-ghost">See the DP connection</a>
+    </div>
+  </div>
+  <div class="hero-meru" id="heroMeru" aria-hidden="true"></div>
+</section>
+
+<!-- ============ WHAT IS MERU-PRASTARA ============ -->
+<section class="section" id="about">
+  <div class="section-inner">
+    <p class="eyebrow">Row 01 · Origins</p>
+    <h2>What is Meru‑Prastāra?</h2>
+    <div class="two-col">
+      <div class="col-text">
+        <p>
+          Around the 2nd century BCE, the scholar <strong>Piṅgala</strong> composed the <em>Chandaḥśāstra</em>,
+          a treatise on Sanskrit prosody (<em>chandas</em>) — the science of poetic meter. Piṅgala needed to
+          answer a very concrete question: in a line of poetry built from <em>n</em> syllables, each either
+          "light" (<em>laghu</em>) or "heavy" (<em>guru</em>), how many distinct meters contain exactly
+          <em>k</em> heavy syllables?
+        </p>
+        <p>
+          His answer was to arrange these counts as a triangular table he called <strong>Meru‑Prastāra</strong>
+          — literally, the "expansion" (<em>prastāra</em>) shaped like "Mount Meru" (<em>Meru</em>), the
+          cosmic mountain of Indian cosmology. Each row of the mountain represented a meter length; each
+          position in the row, the count of meters with a given number of heavy syllables. Later commentators,
+          notably <strong>Halāyudha</strong> in the 10th century CE, described the exact construction rule still
+          used today: every entry is the sum of the two entries diagonally above it.
+        </p>
+        <p>
+          This is, mathematically, the table of <strong>binomial coefficients</strong> — the very structure
+          that would appear in Europe centuries later in the work of Al‑Karajī, Omar Khayyám, Yang Hui, Tartaglia,
+          and finally Blaise Pascal, whose 1653 <em>Traité du triangle arithmétique</em> gave the triangle the
+          name most of the world uses now.
+        </p>
+      </div>
+      <aside class="col-card glass">
+        <h3>Two names, one idea</h3>
+        <ul class="fact-list">
+          <li><strong>Meru‑Prastāra</strong> — "staircase of Mount Meru," Piṅgala, India, c. 200 BCE</li>
+          <li><strong>Khayyam–Pascal Triangle</strong> — Omar Khayyám, Persia, 11th century CE</li>
+          <li><strong>Yang Hui's Triangle</strong> — China, 13th century CE</li>
+          <li><strong>Pascal's Triangle</strong> — Blaise Pascal, France, 1653 CE</li>
+        </ul>
+        <p class="fact-note">Four civilizations, one recurrence: every number is the sum of the two above it.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTERACTIVE MERU-PRASTARA ============ -->
+<section class="section section-alt" id="explore">
+  <div class="section-inner">
+    <p class="eyebrow">Row 02 · Build It Yourself</p>
+    <h2>Interactive Meru‑Prastāra</h2>
+    <p class="section-lede">Generate the mountain, row by row. Each cell shows how many ways to choose a given number of heavy syllables — or, in modern language, <code>C(n, k)</code>.</p>
+
+    <div class="control-bar glass">
+      <label for="rowSlider">Rows: <span id="rowCount">8</span></label>
+      <input type="range" id="rowSlider" min="1" max="15" value="8">
+      <button id="animateBtn" class="btn btn-small">Animate build</button>
+      <button id="resetTriangleBtn" class="btn btn-small btn-ghost">Reset</button>
+    </div>
+
+    <div class="triangle-wrap">
+      <div id="mainTriangle" class="triangle" role="img" aria-label="Meru-Prastara triangle"></div>
+    </div>
+    <p class="hint">Hover any cell to see which two cells above produced it.</p>
+  </div>
+</section>
+
+<!-- ============ MERU VS PASCAL ============ -->
+<section class="section" id="vs-pascal">
+  <div class="section-inner">
+    <p class="eyebrow">Row 03 · Same Mountain, Two Names</p>
+    <h2>Meru‑Prastāra vs. Pascal's Triangle</h2>
+    <p class="section-lede">Side by side, cell for cell, they are identical — only the notation and the questions asked of them differ.</p>
+    <div class="compare-grid">
+      <div class="compare-card glass">
+        <h3>Meru‑Prastāra <span class="tag tag-saffron">Piṅgala, c. 200 BCE</span></h3>
+        <p>Rows count <strong>meters of length n</strong>. Each entry counts meters with exactly <em>k</em> heavy syllables (<em>guru</em>), built from light (<em>laghu</em>) and heavy units.</p>
+        <div id="triMeru" class="triangle triangle-small"></div>
+      </div>
+      <div class="compare-card glass">
+        <h3>Pascal's Triangle <span class="tag tag-gold">Pascal, 1653 CE</span></h3>
+        <p>Rows count <strong>sets of size n</strong>. Each entry <code>C(n,k)</code> counts subsets of size <em>k</em> chosen from n items.</p>
+        <div id="triPascal" class="triangle triangle-small"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECURRENCE VISUALIZATION ============ -->
+<section class="section section-alt" id="recurrence">
+  <div class="section-inner">
+    <p class="eyebrow">Row 04 · The Rule</p>
+    <h2>Recurrence Visualization</h2>
+    <p class="section-lede">Click any interior cell in the triangle below to watch its two parents light up and animate into the child — the single rule that generates the entire mountain.</p>
+    <div class="recurrence-formula glass">
+      <span class="formula">C(n, k) = C(n−1, k−1) + C(n−1, k)</span>
+      <span class="formula-example" id="formulaExample">e.g. 3 + 3 = 6</span>
+    </div>
+    <div class="triangle-wrap">
+      <div id="recurTriangle" class="triangle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DP CONNECTION ============ -->
+<section class="section" id="dp">
+  <div class="section-inner">
+    <p class="eyebrow">Row 05 · The Modern Echo</p>
+    <h2>The Dynamic Programming Connection</h2>
+    <div class="two-col">
+      <div class="col-text">
+        <p>
+          Every cell of Meru‑Prastāra depends only on two smaller cells directly above it. That single fact
+          is also the definition of a well‑behaved <strong>dynamic programming (DP)</strong> problem:
+        </p>
+        <ul class="check-list">
+          <li><strong>Optimal substructure</strong> — the answer to <code>C(n,k)</code> is built entirely from answers to smaller subproblems, <code>C(n−1,k−1)</code> and <code>C(n−1,k)</code>.</li>
+          <li><strong>Overlapping subproblems</strong> — <code>C(n−1,k)</code> isn't just used once; it feeds into two different cells in the next row. Naive recursion recomputes it every time it's needed.</li>
+          <li><strong>Reuse via storage</strong> — instead of recomputing, Piṅgala's construction rule stores each row and reuses it to build the next — precisely what a DP table does.</li>
+        </ul>
+        <p>
+          In other words, Piṅgala and Halāyudha weren't just describing a number pattern. They were, without
+          the vocabulary, executing a <strong>tabulation algorithm</strong> — the bottom‑up dynamic programming
+          technique — a thousand years before the term "algorithm" existed and nineteen centuries before
+          Richard Bellman coined "dynamic programming" in 1953.
+        </p>
+      </div>
+      <aside class="col-card glass">
+        <h3>Overlap, made visible</h3>
+        <p class="fact-note">Cell C(4,2) is used by both C(5,2) and C(5,3) below it — one computation, two consumers.</p>
+        <div id="overlapTriangle" class="triangle triangle-small"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECURSION VS DP ============ -->
+<section class="section section-alt" id="recursion-vs-dp">
+  <div class="section-inner">
+    <p class="eyebrow">Row 06 · Two Strategies</p>
+    <h2>Recursion vs. Dynamic Programming</h2>
+    <p class="section-lede">Same recurrence, two very different amounts of work.</p>
+    <div class="compare-grid">
+      <div class="compare-card glass">
+        <h3>Naive Recursion</h3>
+        <p>Recomputes every subproblem from scratch, every time it's encountered. The call tree branches exponentially.</p>
+        <div id="recursionTree" class="tree-viz"></div>
+      </div>
+      <div class="compare-card glass">
+        <h3>Dynamic Programming</h3>
+        <p>Solves each subproblem exactly once, stores it, and reuses it. The "tree" collapses into a flat table.</p>
+        <div id="dpTree" class="tree-viz"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMOIZATION DEMO ============ -->
+<section class="section" id="memoization">
+  <div class="section-inner">
+    <p class="eyebrow">Row 07 · Top‑Down DP</p>
+    <h2>Memoization Demo</h2>
+    <p class="section-lede">Compute <code>C(n, k)</code> recursively, with and without a memo cache, and compare how many function calls each makes.</p>
+    <div class="control-bar glass">
+      <label for="memoN">n: <span id="memoNVal">12</span></label>
+      <input type="range" id="memoN" min="2" max="20" value="12">
+      <label for="memoK">k: <span id="memoKVal">6</span></label>
+      <input type="range" id="memoK" min="0" max="12" value="6">
+      <button id="runMemoBtn" class="btn btn-small">Run comparison</button>
+    </div>
+    <div class="memo-results">
+      <div class="memo-card glass">
+        <h4>Without memoization</h4>
+        <p class="big-stat" id="noMemoCalls">—</p>
+        <p class="stat-label">function calls</p>
+      </div>
+      <div class="memo-card glass">
+        <h4>With memoization</h4>
+        <p class="big-stat" id="withMemoCalls">—</p>
+        <p class="stat-label">function calls</p>
+      </div>
+      <div class="memo-card glass memo-card-result">
+        <h4>Result</h4>
+        <p class="big-stat" id="memoResult">—</p>
+        <p class="stat-label" id="memoSpeedup">savings shown after run</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TABULATION DEMO ============ -->
+<section class="section section-alt" id="tabulation">
+  <div class="section-inner">
+    <p class="eyebrow">Row 08 · Bottom‑Up DP</p>
+    <h2>Tabulation Demo</h2>
+    <p class="section-lede">Watch the triangle fill row by row — exactly how Halāyudha's construction rule works, and exactly how a DP table is built.</p>
+    <div class="control-bar glass">
+      <button id="tabStepBtn" class="btn btn-small">Step forward</button>
+      <button id="tabPlayBtn" class="btn btn-small">Play</button>
+      <button id="tabResetBtn" class="btn btn-small btn-ghost">Reset</button>
+      <span class="tab-status" id="tabStatus">Row 0 of 10</span>
+    </div>
+    <div class="triangle-wrap">
+      <div id="tabTriangle" class="triangle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BINOMIAL CALCULATOR ============ -->
+<section class="section" id="calculator">
+  <div class="section-inner">
+    <p class="eyebrow">Row 09 · Try It</p>
+    <h2>Binomial Calculator</h2>
+    <p class="section-lede">Enter n and k to compute <code>C(n, k)</code> and see exactly where it sits on the mountain.</p>
+    <div class="calc-panel glass">
+      <div class="calc-inputs">
+        <label>n <input type="number" id="calcN" value="10" min="0" max="30"></label>
+        <label>k <input type="number" id="calcK" value="4" min="0" max="30"></label>
+        <button id="calcBtn" class="btn btn-small">Calculate</button>
+      </div>
+      <div class="calc-output">
+        <span class="calc-formula" id="calcFormula">C(10, 4)</span>
+        <span class="calc-equals">=</span>
+        <span class="calc-answer" id="calcAnswer">210</span>
+      </div>
+    </div>
+    <div class="triangle-wrap">
+      <div id="calcTriangle" class="triangle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMBINATORICS EXAMPLE ============ -->
+<section class="section section-alt" id="combinatorics">
+  <div class="section-inner">
+    <p class="eyebrow">Row 10 · Why It Matters</p>
+    <h2>Combinatorics in the Real World</h2>
+    <div class="two-col">
+      <div class="col-text">
+        <p>
+          Suppose a study group of <strong>7 students</strong> needs to send <strong>3 representatives</strong>
+          to a seminar. How many different teams of 3 can be formed?
+        </p>
+        <p>
+          Order doesn't matter — choosing Asha, Bhavesh, and Chitra is the same team regardless of the order
+          named. That means this is exactly a binomial coefficient: <code>C(7, 3)</code>.
+        </p>
+        <p class="answer-line">C(7, 3) = <strong id="comboAnswer">35</strong> possible teams.</p>
+        <p>Piṅgala asked the same question about syllables. Modern combinatorics asks it about people, cards,
+          routes, and molecules. The mountain doesn't care what's being counted.</p>
+      </div>
+      <aside class="col-card glass">
+        <h3>Try your own</h3>
+        <label>Group size (n) <input type="number" id="comboN" value="7" min="1" max="20"></label>
+        <label>Team size (k) <input type="number" id="comboK" value="3" min="0" max="20"></label>
+        <button id="comboBtn" class="btn btn-small">Compute</button>
+        <p class="fact-note" id="comboOut">C(7,3) = 35 teams</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PATTERN EXPLORER ============ -->
+<section class="section" id="patterns">
+  <div class="section-inner">
+    <p class="eyebrow">Row 11 · Hidden Structure</p>
+    <h2>Pattern Explorer</h2>
+    <p class="section-lede">The mountain hides more than binomial counts. Toggle each pattern to reveal it.</p>
+    <div class="control-bar glass pattern-toggles">
+      <button class="btn btn-small pattern-btn active" data-pattern="none">None</button>
+      <button class="btn btn-small pattern-btn" data-pattern="sums">Row sums (powers of 2)</button>
+      <button class="btn btn-small pattern-btn" data-pattern="symmetry">Symmetry</button>
+      <button class="btn btn-small pattern-btn" data-pattern="diagonals">Diagonals</button>
+      <button class="btn btn-small pattern-btn" data-pattern="fibonacci">Fibonacci diagonals</button>
+    </div>
+    <div class="triangle-wrap">
+      <div id="patternTriangle" class="triangle"></div>
+    </div>
+    <p class="hint" id="patternExplain">Select a pattern above to see it highlighted and explained here.</p>
+  </div>
+</section>
+
+<!-- ============ HEATMAP MODE ============ -->
+<section class="section section-alt" id="heatmap">
+  <div class="section-inner">
+    <p class="eyebrow">Row 12 · Magnitude</p>
+    <h2>Heatmap Mode</h2>
+    <p class="section-lede">Cell color scales with value — the middle of each row grows fastest, tracing the bell‑curve shape hidden inside the mountain.</p>
+    <div class="control-bar glass">
+      <label for="heatRows">Rows: <span id="heatRowCount">14</span></label>
+      <input type="range" id="heatRows" min="4" max="15" value="14">
+    </div>
+    <div class="triangle-wrap">
+      <div id="heatTriangle" class="triangle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALGORITHM + PSEUDOCODE ============ -->
+<section class="section" id="algorithm">
+  <div class="section-inner">
+    <p class="eyebrow">Row 13 · Under the Hood</p>
+    <h2>Algorithm &amp; Pseudocode</h2>
+    <div class="two-col">
+      <div class="col-text">
+        <h3>Halāyudha's construction rule, stated as an algorithm</h3>
+        <ol class="algo-steps">
+          <li>Start row 0 with a single cell: 1.</li>
+          <li>For each new row, place a 1 at the start and a 1 at the end.</li>
+          <li>Every interior cell equals the sum of the two cells diagonally above it.</li>
+          <li>Repeat until the desired number of rows is built.</li>
+        </ol>
+      </div>
+      <aside class="col-card glass code-card">
+        <pre class="pseudocode"><code>function buildMeruPrastara(rows):
+    triangle = []
+    for n in 0 .. rows-1:
+        row = new array of size (n+1)
+        row[0] = 1
+        row[n] = 1
+        for k in 1 .. n-1:
+            row[k] = triangle[n-1][k-1]
+                   + triangle[n-1][k]
+        triangle[n] = row
+    return triangle</code></pre>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPLEXITY ============ -->
+<section class="section section-alt" id="complexity">
+  <div class="section-inner">
+    <p class="eyebrow">Row 14 · Counting the Cost</p>
+    <h2>Complexity Comparison</h2>
+    <div class="table-wrap glass">
+      <table class="complexity-table">
+        <thead>
+          <tr><th>Approach</th><th>Time complexity</th><th>Space complexity</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Naive recursion</td>
+            <td><code>O(2ⁿ)</code></td>
+            <td><code>O(n)</code> (call stack)</td>
+            <td>Recomputes overlapping subproblems endlessly</td>
+          </tr>
+          <tr>
+            <td>Memoization (top‑down)</td>
+            <td><code>O(n·k)</code></td>
+            <td><code>O(n·k)</code></td>
+            <td>Caches each unique (n,k) call the first time it's solved</td>
+          </tr>
+          <tr>
+            <td>Tabulation (bottom‑up)</td>
+            <td><code>O(n²)</code></td>
+            <td><code>O(n²)</code>, or <code>O(n)</code> with row reuse</td>
+            <td>Piṅgala/Halāyudha's original method — build row by row</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANCIENT TO MODERN ============ -->
+<section class="section" id="timeline">
+  <div class="section-inner">
+    <p class="eyebrow">Row 15 · The Long Chain</p>
+    <h2>Ancient Insight → Modern Computing</h2>
+    <div class="timeline" id="timelineViz">
+      <div class="timeline-item">
+        <span class="timeline-year">c. 200 BCE</span>
+        <span class="timeline-label">Piṅgala's Chandaḥśāstra</span>
+        <p>Meru‑Prastāra devised to count poetic meters.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-year">10th c. CE</span>
+        <span class="timeline-label">Halāyudha's commentary</span>
+        <p>Explicit diagonal‑sum construction rule recorded.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-year">11th–13th c. CE</span>
+        <span class="timeline-label">Khayyám &amp; Yang Hui</span>
+        <p>Independent triangle constructions in Persia and China.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-year">1653 CE</span>
+        <span class="timeline-label">Pascal's Traité</span>
+        <p>Systematic treatise; the West's namesake triangle.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-year">1953 CE</span>
+        <span class="timeline-label">Bellman's "Dynamic Programming"</span>
+        <p>The recurrence formalized as an algorithmic paradigm.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-year">Today</span>
+        <span class="timeline-label">Every DP course, everywhere</span>
+        <p>The first example taught in algorithms classes worldwide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPLICATIONS ============ -->
+<section class="section section-alt" id="applications">
+  <div class="section-inner">
+    <p class="eyebrow">Row 16 · Where It Shows Up</p>
+    <h2>Applications</h2>
+    <div class="app-grid">
+      <div class="app-card glass">
+        <h4>Mathematics</h4>
+        <p>Binomial theorem expansion, combinatorial identities, number theory.</p>
+      </div>
+      <div class="app-card glass">
+        <h4>Algorithms</h4>
+        <p>Knapsack, edit distance, longest common subsequence — all built on the same overlapping‑subproblem idea.</p>
+      </div>
+      <div class="app-card glass">
+        <h4>Probability</h4>
+        <p>Binomial distributions, coin‑flip outcome counts, random‑walk paths.</p>
+      </div>
+      <div class="app-card glass">
+        <h4>Computer science</h4>
+        <p>Memoization, tabulation, and recursion teaching examples in every CS curriculum.</p>
+      </div>
+      <div class="app-card glass">
+        <h4>Linguistics</h4>
+        <p>Prosody and meter analysis — Piṅgala's original motivation, still used in Sanskrit studies.</p>
+      </div>
+      <div class="app-card glass">
+        <h4>Genetics &amp; biology</h4>
+        <p>Punnett‑square‑style allele combination counts follow the same triangle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="section" id="quiz">
+  <div class="section-inner">
+    <p class="eyebrow">Row 17 · Test Yourself</p>
+    <h2>Quiz</h2>
+    <div class="quiz-panel glass" id="quizPanel">
+      <div class="quiz-progress">
+        <span id="quizProgressText">Question 1 of 8</span>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+      </div>
+      <h3 class="quiz-question" id="quizQuestion">Loading question…</h3>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-nav">
+        <button id="quizNextBtn" class="btn btn-primary" disabled>Next</button>
+        <span class="quiz-score">Score: <strong id="quizScore">0</strong> / 8</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section class="section section-alt" id="challenge">
+  <div class="section-inner">
+    <p class="eyebrow">Row 18 · Fill The Mountain</p>
+    <h2>Challenge</h2>
+    <p class="section-lede">Some cells are missing. Fill each blank using the recurrence rule — click a blank cell and type its value.</p>
+    <div class="control-bar glass">
+      <button id="challengeNewBtn" class="btn btn-small">New puzzle</button>
+      <button id="challengeCheckBtn" class="btn btn-small btn-primary">Check answers</button>
+      <span class="tab-status" id="challengeStatus"></span>
+    </div>
+    <div class="triangle-wrap">
+      <div id="challengeTriangle" class="triangle"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IKS CONNECTION ============ -->
+<section class="section" id="iks">
+  <div class="section-inner">
+    <p class="eyebrow">Row 19 · Academic Significance</p>
+    <h2>Indian Knowledge Systems Connection</h2>
+    <div class="two-col">
+      <div class="col-text">
+        <p>
+          Meru‑Prastāra is a case study in why the <strong>Indian Knowledge Systems (IKS)</strong> framework
+          matters: it shows that a rigorous, algorithmic mode of reasoning existed in Indian scholarship
+          centuries before "algorithm," "recursion," or "dynamic programming" were named concepts in the
+          West. Piṅgala's approach — decompose a large problem into smaller, overlapping subproblems, build
+          answers bottom‑up, and store intermediate results for reuse — is computational thinking in every
+          meaningful sense.
+        </p>
+        <p>
+          Studying it isn't an exercise in claiming priority for its own sake. It's an invitation to notice
+          that the same mathematical truth was arrived at independently, from a completely different
+          motivating question — poetic meter, not combinatorics or computer science — and to ask what other
+          computational ideas might be sitting inside classical Indian texts on grammar, astronomy, and
+          prosody, waiting to be read with modern eyes.
+        </p>
+      </div>
+      <aside class="col-card glass">
+        <h3>Why this matters pedagogically</h3>
+        <ul class="fact-list">
+          <li>Connects abstract algorithms to a concrete historical human problem</li>
+          <li>Shows mathematics as a cross‑cultural, cumulative human endeavor</li>
+          <li>Grounds DP intuition in something built by hand, not just code</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="section section-alt" id="references">
+  <div class="section-inner">
+    <p class="eyebrow">Row 20 · Sources</p>
+    <h2>References</h2>
+    <p class="section-lede reference-caveat">Academic references on Piṅgala and Meru‑Prastāra for further reading. Page and edition numbers vary by print run — verify against your library's edition before citing formally.</p>
+    <ul class="ref-list">
+      <li>Piṅgala, <em>Chandaḥśāstra</em> (Chandaḥsūtra), with the commentary <em>Mṛtasañjīvanī</em> of Halāyudha, c. 10th century CE.</li>
+      <li>Hall, R. "Math for Poets and Drummers: The Mathematics of Rhythm." <em>Math Horizons</em>, 15(3), 2008.</li>
+      <li>Edwards, A. W. F. <em>Pascal's Arithmetical Triangle: The Story of a Mathematical Idea.</em> Johns Hopkins University Press, 2002.</li>
+      <li>Datta, B. &amp; Singh, A. N. <em>History of Hindu Mathematics: A Source Book.</em> Asia Publishing House, 1935 (repr.).</li>
+      <li>Sridharan, R., Sridharan, M. D. &amp; Srinivas, M. D. (eds.) <em>Mathematics in India: From Vedic Period to Modern Times.</em> Hindustan Book Agency.</li>
+      <li>Bellman, R. <em>Dynamic Programming.</em> Princeton University Press, 1957.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="section-inner footer-inner">
+    <p>Meru‑Prastāra — where a 2,200‑year‑old mountain of syllables became the first lesson in dynamic programming.</p>
+    <p class="footer-small">Built as an Indian Knowledge Systems educational resource. No backend, no frameworks — just HTML, CSS, and JavaScript.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
